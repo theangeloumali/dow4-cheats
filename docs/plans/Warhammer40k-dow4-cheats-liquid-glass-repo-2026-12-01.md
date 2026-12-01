@@ -69,7 +69,7 @@ Parallel vs sequential: Phase 2 (population cap, engine) and Phase 3 (WPF UI) to
       Verify: `build.cmd` exits 0; window renders over the game at 100% and 150% scaling; Tab reaches every control.
 - [x] Phase 4 — Verification: live run in a skirmish (every cheat), contrast spot-check, simplify + code review, dead-code scan, 10 s MP4 demo (local only, untracked).
       Verify: each cheat observed on the HUD/queue; review findings fixed.
-- [ ] Phase 5 — Publish: README (screenshots, usage, safety note), push to public GitHub repo `dow4-cheats`, Release `v1.0.0` with the zipped exe.
+- [x] Phase 5 — Publish: README (screenshots, usage, safety note), push to public GitHub repo `dow4-cheats`, Release `v1.0.0` with the zipped exe.
       Verify: `gh repo view theangeloumali/dow4-cheats` public; release asset downloads and runs.
 
 ## Estimate
