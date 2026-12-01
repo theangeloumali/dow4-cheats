@@ -136,6 +136,9 @@ public sealed class Il2Cpp {
     return 0;
   }
 
+  // Il2CppClass.element_size (Unity 6000.3): byte stride of an array's elements
+  public int ElementSize(long array) { return memory.Int(memory.Pointer(array) + 0x104); }
+
   public string ClassNameOf(long klass) { return memory.CString(memory.Pointer(klass + 0x10)); }
 
   public Dictionary<string, FieldInfo> Fields(long klass) {

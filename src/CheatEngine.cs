@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 
 public sealed class CheatOptions {
-  public bool InfiniteResources, InstantTrain, InstantBuild, InstantResearch, InstantUpgrades, InstantCooldowns, NoUpkeep, NoTaxes, UnlockEverything, RaisePopulationCap;
+  public bool InfiniteResources, InstantTrain, InstantBuild, InstantResearch, InstantUpgrades, InstantCooldowns, InstantVeterancy, NoUpkeep, NoTaxes, UnlockEverything, RaisePopulationCap;
   public float ResourceAmount = 50000;
   public float PopulationCap = 500;
-  public float DamageMultiplier = 1, DefenseMultiplier = 1;
+  public float DamageMultiplier = 1, DefenseMultiplier = 1, XpMultiplier = 1, CaptureSpeedMultiplier = 1, VisionMultiplier = 1;
 }
 
 public sealed class TickReport {
-  public int HumanSlot = -1, Trained, Built, Researched, Upgraded;
+  public int HumanSlot = -1, Trained, Built, Researched, Upgraded, Promoted;
 }
 
 // Applies the cheats to the human player's battle slot only; AI slots are never written.
@@ -23,7 +23,7 @@ public sealed class CheatEngine {
   static readonly Dictionary<string, string> RootClasses = new Dictionary<string, string> {
     { "ResourceSystem", "_resources" }, { "ProductionSystem", "_productionProgress" }, { "ResearchSystem", "_researchProgress" },
     { "UpgradeSystem", "_upgradeProgress" }, { "StructureSystem", "_structureStates" }, { "BattleSlot", "RegisteredOperators" },
-    { "StructureSharedState", "RemainingPointsUntilNextPhase" }, { "Archetypes", "Tables" },
+    { "StructureSharedState", "RemainingPointsUntilNextPhase" }, { "Archetypes", "Tables" }, { "VeterancySystem", "_models" },
   };
 
   readonly GameMemory memory;
@@ -34,6 +34,7 @@ public sealed class CheatEngine {
   Dictionary<string, FieldInfo> sharedStateFields;
   Dictionary<string, List<long>> roots = new Dictionary<string, List<long>>();
   StatMultipliers statMultipliers;
+  VeterancyBooster veterancyBooster;
   int tickCount;
   // the stat pass walks every ECS table, so it runs every 8th tick (~2 s)
   const int StatPassEveryTicks = 8;
@@ -50,6 +51,7 @@ public sealed class CheatEngine {
     this.memory = memory;
     il2cpp = new Il2Cpp(memory);
     statMultipliers = new StatMultipliers(memory, il2cpp, ClassName);
+    veterancyBooster = new VeterancyBooster(memory, il2cpp, ClassName, FieldsOf);
   }
 
   public bool Initialize() {
@@ -242,8 +244,10 @@ public sealed class CheatEngine {
         }
 
     // with everything back at 1x the pass still runs, which restores every original base value
-    if (tickCount++ % StatPassEveryTicks == 0 && (StatMultipliers.AnyActive(options) || statMultipliers.HasScaledAnything))
+    bool statPass = tickCount++ % StatPassEveryTicks == 0;
+    if (statPass && (StatMultipliers.AnyActive(options) || statMultipliers.HasScaledAnything))
       statMultipliers.Apply(roots["Archetypes"], human, options);
+    if (statPass && options.InstantVeterancy) report.Promoted = veterancyBooster.Apply(roots["VeterancySystem"], human);
 
     return report;
   }

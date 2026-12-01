@@ -54,16 +54,23 @@ public static class App {
     Toggle(window, "InstantResearch", v => options.InstantResearch = v);
     Toggle(window, "InstantUpgrades", v => options.InstantUpgrades = v);
     Toggle(window, "InstantCooldowns", v => options.InstantCooldowns = v);
+    Toggle(window, "InstantVeterancy", v => options.InstantVeterancy = v);
     Toggle(window, "RaisePopulationCap", v => options.RaisePopulationCap = v);
     Toggle(window, "UnlockEverything", v => options.UnlockEverything = v);
     Slide(window, "AmountSlider", "AmountValue", v => options.ResourceAmount = (float)v, v => v.ToString("N0"));
     Slide(window, "PopulationSlider", "PopulationValue", v => options.PopulationCap = (float)v, v => v.ToString("N0"));
-    Slide(window, "DamageSlider", "DamageValue", v => options.DamageMultiplier = (float)v, v => v == 1 ? "off" : v.ToString("0.#") + "×");
-    Slide(window, "DefenseSlider", "DefenseValue", v => options.DefenseMultiplier = (float)v, v => v == 1 ? "off" : v.ToString("0.#") + "×");
+    Slide(window, "DamageSlider", "DamageValue", v => options.DamageMultiplier = (float)v, Multiplier);
+    Slide(window, "DefenseSlider", "DefenseValue", v => options.DefenseMultiplier = (float)v, Multiplier);
+    Slide(window, "XpSlider", "XpValue", v => options.XpMultiplier = (float)v, Multiplier);
+    Slide(window, "CaptureSlider", "CaptureValue", v => options.CaptureSpeedMultiplier = (float)v, Multiplier);
+    Slide(window, "VisionSlider", "VisionValue", v => options.VisionMultiplier = (float)v, Multiplier);
 
     Find<Button>(window, "RescanButton").Click += (s, e) => worker.RequestRescan();
     Find<Button>(window, "CloseButton").Click += (s, e) => window.Close();
-    window.Closing += (s, e) => worker.StopAndRestore();
+    var tray = new TrayIcon(Resource("zkidz.ico"), () => { window.Show(); window.Activate(); }, () => window.Close());
+    window.IsVisibleChanged += (s, e) => { if (window.IsVisible) tray.Hide(); };
+    Find<Button>(window, "MinimizeButton").Click += (s, e) => { window.Hide(); tray.Show(); };
+    window.Closing += (s, e) => { worker.StopAndRestore(); tray.Dispose(); };
     Find<Grid>(window, "Header").MouseLeftButtonDown += (s, e) => window.DragMove();
 
     var dot = Find<Ellipse>(window, "StatusDot");
@@ -78,6 +85,8 @@ public static class App {
     }));
     worker.ActivityChanged += text => window.Dispatcher.BeginInvoke((Action)(() => activity.Text = text));
   }
+
+  static string Multiplier(double value) { return value == 1 ? "off" : value.ToString("0.##") + "×"; }
 
   static void Toggle(Window window, string name, Action<bool> apply) {
     var box = Find<CheckBox>(window, name);

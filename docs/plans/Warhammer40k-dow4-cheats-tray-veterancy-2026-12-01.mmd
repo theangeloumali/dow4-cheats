@@ -1,0 +1,8 @@
+flowchart TB
+  W[GlassWindow] -->|minimize| T[TrayIcon]
+  T -->|click| W
+  W --> K[CheatWorker 250 ms]
+  K --> E[CheatEngine]
+  E --> S[StatMultipliers + XP, Capture, Vision]
+  E --> V[VeterancyBooster NEW]
+  V --> M[VeterancyModel XP vs thresholds]

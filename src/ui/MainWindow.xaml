@@ -158,7 +158,7 @@
       <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="20,16,20,18">
           <Grid x:Name="Header" Margin="0,0,0,18" Background="Transparent">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <Image x:Name="Logo" Width="34" Height="34" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
               <TextBlock Text="DoW4 Cheats" Foreground="{StaticResource CopyBrush}" FontSize="20" FontWeight="Bold"/>
@@ -170,7 +170,10 @@
                 <TextBlock x:Name="StatusText" Text="Starting" Foreground="{StaticResource CopyBrush}" FontSize="12" VerticalAlignment="Center"/>
               </StackPanel>
             </Border>
-            <Button x:Name="CloseButton" Grid.Column="3" Style="{StaticResource GlassButton}" Padding="0" Width="34" Height="34" AutomationProperties.Name="Close" ToolTip="Close (restores your units' damage and defense)">
+            <Button x:Name="MinimizeButton" Grid.Column="3" Style="{StaticResource GlassButton}" Padding="0" Width="34" Height="34" Margin="0,0,6,0" AutomationProperties.Name="Minimize to tray" ToolTip="Minimize to tray (cheats keep running)">
+              <Path Width="10" Height="2" Stretch="Fill" Data="M0,0 L10,0" Stroke="{StaticResource CopyBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+            </Button>
+            <Button x:Name="CloseButton" Grid.Column="4" Style="{StaticResource GlassButton}" Padding="0" Width="34" Height="34" AutomationProperties.Name="Close" ToolTip="Close (restores your units' damage and defense)">
               <Path Width="10" Height="10" Stretch="Uniform" Data="M0,0 L10,10 M10,0 L0,10" Stroke="{StaticResource CopyBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
             </Button>
           </Grid>
@@ -226,6 +229,14 @@
                 <Grid><TextBlock Text="Cap" Style="{StaticResource RowHint}" Margin="0"/><TextBlock x:Name="PopulationValue" Style="{StaticResource Readout}"/></Grid>
                 <Slider x:Name="PopulationSlider" Style="{StaticResource GlassSlider}" Minimum="200" Maximum="2000" TickFrequency="50" LargeChange="50" SmallChange="50" Value="500" AutomationProperties.Name="Population cap"/>
               </StackPanel>
+              <CheckBox x:Name="InstantVeterancy" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Instant veterancy">
+                <StackPanel><TextBlock Text="Instant veterancy" Style="{StaticResource RowTitle}"/><TextBlock Text="Your units rank up to max, with the veterancy bonuses." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+              <StackPanel Margin="12,6,12,10">
+                <Grid><TextBlock Text="XP gained" Style="{StaticResource RowTitle}"/><TextBlock x:Name="XpValue" Style="{StaticResource Readout}"/></Grid>
+                <TextBlock Text="Multiplies the experience your units earn. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
+                <Slider x:Name="XpSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="10" TickFrequency="0.5" LargeChange="0.5" SmallChange="0.5" Value="1" AutomationProperties.Name="XP multiplier"/>
+              </StackPanel>
               <StackPanel Margin="12,6,12,10">
                 <Grid><TextBlock Text="Damage dealt" Style="{StaticResource RowTitle}"/><TextBlock x:Name="DamageValue" Style="{StaticResource Readout}"/></Grid>
                 <TextBlock Text="Multiplies your weapons' damage. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
@@ -235,6 +246,22 @@
                 <Grid><TextBlock Text="Defense" Style="{StaticResource RowTitle}"/><TextBlock x:Name="DefenseValue" Style="{StaticResource Readout}"/></Grid>
                 <TextBlock Text="Your units take 1/N damage. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
                 <Slider x:Name="DefenseSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="10" TickFrequency="0.5" LargeChange="0.5" SmallChange="0.5" Value="1" AutomationProperties.Name="Defense multiplier"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="BATTLEFIELD" Style="{StaticResource SectionLabel}"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <StackPanel Margin="12,10,12,10">
+                <Grid><TextBlock Text="Capture speed" Style="{StaticResource RowTitle}"/><TextBlock x:Name="CaptureValue" Style="{StaticResource Readout}"/></Grid>
+                <TextBlock Text="Your units take points faster. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
+                <Slider x:Name="CaptureSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="10" TickFrequency="0.5" LargeChange="0.5" SmallChange="0.5" Value="1" AutomationProperties.Name="Capture speed multiplier"/>
+              </StackPanel>
+              <StackPanel Margin="12,6,12,10">
+                <Grid><TextBlock Text="Vision range" Style="{StaticResource RowTitle}"/><TextBlock x:Name="VisionValue" Style="{StaticResource Readout}"/></Grid>
+                <TextBlock Text="Your units see farther through the fog. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
+                <Slider x:Name="VisionSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="4" TickFrequency="0.25" LargeChange="0.25" SmallChange="0.25" Value="1" AutomationProperties.Name="Vision range multiplier"/>
               </StackPanel>
             </StackPanel>
           </Border>

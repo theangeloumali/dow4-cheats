@@ -11,6 +11,9 @@ public sealed class StatMultipliers {
     // damage taken is multiplied by this, so N times the defense is 1/N
     new ScaledComponent { ArrayClass = "IncomingDamageMultiplier[]", Factor = o => 1f / o.DefenseMultiplier },
     new ScaledComponent { ArrayClass = "MaxCooldown[]", Factor = o => o.InstantCooldowns ? 0f : 1f },
+    new ScaledComponent { ArrayClass = "XpAccumulationMultiplier[]", Factor = o => o.XpMultiplier },
+    new ScaledComponent { ArrayClass = "ConquerSpeed[]", Factor = o => o.CaptureSpeedMultiplier },
+    new ScaledComponent { ArrayClass = "VisionRange[]", Factor = o => o.VisionMultiplier },
   };
 
   public static bool AnyActive(CheatOptions options) {
@@ -86,7 +89,7 @@ public sealed class StatMultipliers {
 
   float AppliedFactor(string key) { float factor; return appliedFactors.TryGetValue(key, out factor) ? factor : 1f; }
 
-  int ElementSize(long array) { return memory.Int(memory.Pointer(array) + 0x104); }
+  int ElementSize(long array) { return il2cpp.ElementSize(array); }
 
   int BaseOffset(long array) {
     long elementClass = memory.Pointer(memory.Pointer(array) + 0x40);
