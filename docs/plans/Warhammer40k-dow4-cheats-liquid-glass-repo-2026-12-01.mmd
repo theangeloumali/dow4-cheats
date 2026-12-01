@@ -1,0 +1,11 @@
+flowchart TB
+  W[GlassWindow - acrylic + fallback] --> H[Header: ZKidz mark + status]
+  W --> C[Cards: Economy / Speed / Army / Rules]
+  W --> F[Footer: counters + Rescan]
+  C -->|options| K[CheatWorker 250 ms tick]
+  K -->|report| W
+  K --> E[CheatEngine - human slot]
+  E --> P[Population cap NEW]
+  E --> I[Il2Cpp names to fields]
+  I --> M[GameMemory RPM/WPM]
+  M --> G[DawnOfWar4.exe]

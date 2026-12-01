@@ -1,0 +1,285 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DoW4 Cheats" Width="440" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize"
+        Topmost="True" Background="Transparent" FontFamily="Archivo, Segoe UI Variable Display, Segoe UI"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <!-- ZKidz screen theme (zkidz-claude-team/assets/brand/BRAND.md) -->
+    <SolidColorBrush x:Key="GroundBrush" Color="#0C1117"/>
+    <SolidColorBrush x:Key="RaisedBrush" Color="#B3121922"/>
+    <SolidColorBrush x:Key="RuleBrush" Color="#243140"/>
+    <SolidColorBrush x:Key="CopyBrush" Color="#ECE7DE"/>
+    <SolidColorBrush x:Key="QuietBrush" Color="#95A3B3"/>
+    <SolidColorBrush x:Key="SteelBrush" Color="#8EA9C4"/>
+    <SolidColorBrush x:Key="GoldBrush" Color="#D5B13A"/>
+    <FontFamily x:Key="Mono">JetBrains Mono, Cascadia Mono, Consolas</FontFamily>
+
+    <Style x:Key="SectionLabel" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource QuietBrush}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="12,0,0,6"/>
+    </Style>
+
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{StaticResource RaisedBrush}"/>
+      <Setter Property="BorderBrush" Value="#2EFFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Padding" Value="4"/>
+      <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+
+    <!-- whole row is the switch: label left, track right; clicking anywhere toggles -->
+    <Style x:Key="SwitchRow" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource CopyBrush}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="Row" Background="Transparent" CornerRadius="10" Padding="12,10" BorderThickness="1.5" BorderBrush="Transparent">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <Border x:Name="Track" Grid.Column="1" Width="44" Height="26" CornerRadius="13" Background="#24FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+                  <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="{StaticResource QuietBrush}" HorizontalAlignment="Left" Margin="2,0,0,0">
+                    <Ellipse.RenderTransform><TranslateTransform x:Name="ThumbShift" X="0"/></Ellipse.RenderTransform>
+                  </Ellipse>
+                </Border>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ThumbShift" Storyboard.TargetProperty="X"><SplineDoubleKeyFrame KeyTime="0:0:0.16" Value="18" KeySpline="0.16,1 0.3,1"/></DoubleAnimationUsingKeyFrames>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ThumbShift" Storyboard.TargetProperty="X"><SplineDoubleKeyFrame KeyTime="0:0:0.16" Value="0" KeySpline="0.16,1 0.3,1"/></DoubleAnimationUsingKeyFrames>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                <Setter TargetName="Track" Property="Background" Value="{StaticResource SteelBrush}"/>
+                <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource SteelBrush}"/>
+                <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource GroundBrush}"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#12FFFFFF"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource SteelBrush}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="RowTitle" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource CopyBrush}"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="RowHint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource QuietBrush}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,2,0,0"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Readout" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource CopyBrush}"/>
+      <Setter Property="FontFamily" Value="{StaticResource Mono}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+
+    <Style x:Key="TrackFill" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+        <Border Height="4" CornerRadius="2" Background="{StaticResource SteelBrush}"/>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="TrackEmpty" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+        <Border Background="Transparent"/>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="GlassSlider" TargetType="Slider">
+      <Setter Property="IsSnapToTickEnabled" Value="True"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+        <Border x:Name="Frame" Padding="6,2" CornerRadius="10" BorderThickness="1.5" BorderBrush="Transparent">
+          <Grid Height="24">
+            <Border Height="4" CornerRadius="2" Background="{StaticResource RuleBrush}" VerticalAlignment="Center"/>
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource TrackFill}"/></Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource TrackEmpty}"/></Track.IncreaseRepeatButton>
+              <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb">
+                <Ellipse Width="18" Height="18" Fill="{StaticResource CopyBrush}" Stroke="{StaticResource SteelBrush}" StrokeThickness="2"/>
+              </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            </Track>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource SteelBrush}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="GlassButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource CopyBrush}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Body" CornerRadius="10" Padding="{TemplateBinding Padding}" Background="#18FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1.5">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#26FFFFFF"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Background" Value="#0CFFFFFF"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="{StaticResource SteelBrush}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+
+  <!-- glass: acrylic backdrop (set in code) + ZKidz tint + top sheen + hairline edge -->
+  <Border x:Name="Glass" CornerRadius="16" BorderThickness="1">
+    <Border.BorderBrush>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40FFFFFF" Offset="0"/><GradientStop Color="#10FFFFFF" Offset="1"/></LinearGradientBrush>
+    </Border.BorderBrush>
+    <Border.Background><SolidColorBrush x:Name="Tint" Color="#990C1117"/></Border.Background>
+    <Grid>
+      <Border CornerRadius="16" IsHitTestVisible="False">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1AFFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.35"/></LinearGradientBrush>
+        </Border.Background>
+      </Border>
+      <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="20,16,20,18">
+          <Grid x:Name="Header" Margin="0,0,0,18" Background="Transparent">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Image x:Name="Logo" Width="34" Height="34" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="DoW4 Cheats" Foreground="{StaticResource CopyBrush}" FontSize="20" FontWeight="Bold"/>
+              <TextBlock Text="ZKidz Dev LLC" Foreground="{StaticResource QuietBrush}" FontSize="11"/>
+            </StackPanel>
+            <Border Grid.Column="2" CornerRadius="999" Padding="10,5" Background="#14FFFFFF" BorderBrush="#2EFFFFFF" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,8,0">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource QuietBrush}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="StatusText" Text="Starting" Foreground="{StaticResource CopyBrush}" FontSize="12" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+            <Button x:Name="MinimizeButton" Grid.Column="3" Style="{StaticResource GlassButton}" Padding="0" Width="34" Height="34" Margin="0,0,6,0" AutomationProperties.Name="Minimize to tray" ToolTip="Minimize to tray (cheats keep running)">
+              <Path Width="10" Height="2" Stretch="Fill" Data="M0,0 L10,0" Stroke="{StaticResource CopyBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+            </Button>
+            <Button x:Name="CloseButton" Grid.Column="4" Style="{StaticResource GlassButton}" Padding="0" Width="34" Height="34" AutomationProperties.Name="Close" ToolTip="Close (restores your units' damage and defense)">
+              <Path Width="10" Height="10" Stretch="Uniform" Data="M0,0 L10,10 M10,0 L0,10" Stroke="{StaticResource CopyBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Button>
+          </Grid>
+          <TextBlock x:Name="StatusDetail" Text="Looking for Dawn of War IV..." Foreground="{StaticResource QuietBrush}" FontSize="12" Margin="2,-8,0,16" TextWrapping="Wrap"/>
+
+          <TextBlock Text="ECONOMY" Style="{StaticResource SectionLabel}"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <CheckBox x:Name="InfiniteResources" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Infinite Requisition and Power">
+                <StackPanel><TextBlock Text="Infinite Requisition &amp; Power" Style="{StaticResource RowTitle}"/><TextBlock Text="Refills when either drops under half the amount." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+              <StackPanel Margin="12,0,12,10">
+                <Grid><TextBlock Text="Amount" Style="{StaticResource RowHint}" Margin="0"/><TextBlock x:Name="AmountValue" Style="{StaticResource Readout}"/></Grid>
+                <Slider x:Name="AmountSlider" Style="{StaticResource GlassSlider}" Minimum="10000" Maximum="500000" TickFrequency="10000" LargeChange="10000" SmallChange="10000" Value="50000" AutomationProperties.Name="Resource amount"/>
+              </StackPanel>
+              <CheckBox x:Name="NoUpkeep" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="No unit upkeep">
+                <StackPanel><TextBlock Text="No unit upkeep" Style="{StaticResource RowTitle}"/><TextBlock Text="Your army stops draining income." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+              <CheckBox x:Name="NoTaxes" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="No resource taxes">
+                <StackPanel><TextBlock Text="No resource taxes" Style="{StaticResource RowTitle}"/><TextBlock Text="Income arrives untaxed." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="SPEED" Style="{StaticResource SectionLabel}"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <CheckBox x:Name="InstantTrain" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Instant unit training">
+                <StackPanel><TextBlock Text="Instant unit training" Style="{StaticResource RowTitle}"/><TextBlock Text="Queued squads and vehicles finish at once." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+              <CheckBox x:Name="InstantBuild" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Instant construction">
+                <StackPanel><TextBlock Text="Instant construction" Style="{StaticResource RowTitle}"/><TextBlock Text="Buildings complete as soon as they're placed." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+              <CheckBox x:Name="InstantResearch" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Instant research">
+                <StackPanel><TextBlock Text="Instant research" Style="{StaticResource RowTitle}"/></StackPanel>
+              </CheckBox>
+              <CheckBox x:Name="InstantUpgrades" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Instant upgrades and wargear">
+                <StackPanel><TextBlock Text="Instant upgrades &amp; wargear" Style="{StaticResource RowTitle}"/></StackPanel>
+              </CheckBox>
+              <CheckBox x:Name="InstantCooldowns" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Instant ability cooldowns">
+                <StackPanel><TextBlock Text="Instant ability cooldowns" Style="{StaticResource RowTitle}"/><TextBlock Text="Abilities are ready again right after use." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="ARMY" Style="{StaticResource SectionLabel}"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <CheckBox x:Name="RaisePopulationCap" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Raise population cap">
+                <StackPanel><TextBlock Text="Raise population cap" Style="{StaticResource RowTitle}"/><TextBlock Text="Field more units than the normal 200." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+              <StackPanel Margin="12,0,12,10">
+                <Grid><TextBlock Text="Cap" Style="{StaticResource RowHint}" Margin="0"/><TextBlock x:Name="PopulationValue" Style="{StaticResource Readout}"/></Grid>
+                <Slider x:Name="PopulationSlider" Style="{StaticResource GlassSlider}" Minimum="200" Maximum="2000" TickFrequency="50" LargeChange="50" SmallChange="50" Value="500" AutomationProperties.Name="Population cap"/>
+              </StackPanel>
+              <CheckBox x:Name="InstantVeterancy" Style="{StaticResource SwitchRow}" IsChecked="True" AutomationProperties.Name="Instant veterancy">
+                <StackPanel><TextBlock Text="Instant veterancy" Style="{StaticResource RowTitle}"/><TextBlock Text="Your units rank up to max, with the veterancy bonuses." Style="{StaticResource RowHint}"/></StackPanel>
+              </CheckBox>
+              <StackPanel Margin="12,6,12,10">
+                <Grid><TextBlock Text="XP gained" Style="{StaticResource RowTitle}"/><TextBlock x:Name="XpValue" Style="{StaticResource Readout}"/></Grid>
+                <TextBlock Text="Multiplies the experience your units earn. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
+                <Slider x:Name="XpSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="10" TickFrequency="0.5" LargeChange="0.5" SmallChange="0.5" Value="1" AutomationProperties.Name="XP multiplier"/>
+              </StackPanel>
+              <StackPanel Margin="12,6,12,10">
+                <Grid><TextBlock Text="Damage dealt" Style="{StaticResource RowTitle}"/><TextBlock x:Name="DamageValue" Style="{StaticResource Readout}"/></Grid>
+                <TextBlock Text="Multiplies your weapons' damage. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
+                <Slider x:Name="DamageSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="10" TickFrequency="0.5" LargeChange="0.5" SmallChange="0.5" Value="1" AutomationProperties.Name="Damage multiplier"/>
+              </StackPanel>
+              <StackPanel Margin="12,6,12,10">
+                <Grid><TextBlock Text="Defense" Style="{StaticResource RowTitle}"/><TextBlock x:Name="DefenseValue" Style="{StaticResource Readout}"/></Grid>
+                <TextBlock Text="Your units take 1/N damage. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
+                <Slider x:Name="DefenseSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="10" TickFrequency="0.5" LargeChange="0.5" SmallChange="0.5" Value="1" AutomationProperties.Name="Defense multiplier"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="BATTLEFIELD" Style="{StaticResource SectionLabel}"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <StackPanel Margin="12,10,12,10">
+                <Grid><TextBlock Text="Capture speed" Style="{StaticResource RowTitle}"/><TextBlock x:Name="CaptureValue" Style="{StaticResource Readout}"/></Grid>
+                <TextBlock Text="Your units take points faster. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
+                <Slider x:Name="CaptureSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="10" TickFrequency="0.5" LargeChange="0.5" SmallChange="0.5" Value="1" AutomationProperties.Name="Capture speed multiplier"/>
+              </StackPanel>
+              <StackPanel Margin="12,6,12,10">
+                <Grid><TextBlock Text="Vision range" Style="{StaticResource RowTitle}"/><TextBlock x:Name="VisionValue" Style="{StaticResource Readout}"/></Grid>
+                <TextBlock Text="Your units see farther through the fog. 1× is off." Style="{StaticResource RowHint}" Margin="0,2,0,4"/>
+                <Slider x:Name="VisionSlider" Style="{StaticResource GlassSlider}" Minimum="1" Maximum="4" TickFrequency="0.25" LargeChange="0.25" SmallChange="0.25" Value="1" AutomationProperties.Name="Vision range multiplier"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="RULES" Style="{StaticResource SectionLabel}"/>
+          <Border Style="{StaticResource Card}">
+            <CheckBox x:Name="UnlockEverything" Style="{StaticResource SwitchRow}" AutomationProperties.Name="Unlock everything, experimental">
+              <StackPanel><TextBlock Text="Unlock everything" Style="{StaticResource RowTitle}"/><TextBlock Text="Experimental: skips tech requirements. Not verified yet." Style="{StaticResource RowHint}"/></StackPanel>
+            </CheckBox>
+          </Border>
+
+          <Grid Margin="2,2,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock x:Name="Activity" Text="Nothing finished yet." Foreground="{StaticResource QuietBrush}" FontFamily="{StaticResource Mono}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <Button x:Name="RescanButton" Grid.Column="1" Style="{StaticResource GlassButton}" Content="Rescan now" AutomationProperties.Name="Rescan for a new match"/>
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Border>
+</Window>

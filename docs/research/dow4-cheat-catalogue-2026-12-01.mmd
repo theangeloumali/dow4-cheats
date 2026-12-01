@@ -1,0 +1,5 @@
+flowchart LR
+  A[Managed objects: wallet, queues, research, buildings, slot flags] -->|write field per tick| Y[Your army only]
+  B[HypEcs stat components - 73 kinds] -->|scale BaseValue| Y
+  C[Per-type config shared with AI] -.->|never edit| X[Would affect AI]
+  D[Dev API and hotkeys] -.->|no gameplay cheats / disabled| X
