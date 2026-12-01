@@ -39,7 +39,6 @@ public sealed class GameMemory {
   public long Pointer(long address) { return BitConverter.ToInt64(Read(address, 8), 0); }
   public int Int(long address) { return BitConverter.ToInt32(Read(address, 4), 0); }
   public float Float(long address) { return BitConverter.ToSingle(Read(address, 4), 0); }
-  public byte Byte(long address) { return Read(address, 1)[0]; }
   public string CString(long address) {
     if (address < 0x10000) return "";
     var bytes = Read(address, 128); int end = Array.IndexOf(bytes, (byte)0);
@@ -138,7 +137,6 @@ public sealed class Il2Cpp {
   }
 
   public string ClassNameOf(long klass) { return memory.CString(memory.Pointer(klass + 0x10)); }
-  public string ObjectClassName(long obj) { long klass = memory.Pointer(obj); return klass == 0 ? "" : ClassNameOf(klass); }
 
   public Dictionary<string, FieldInfo> Fields(long klass) {
     var fields = new Dictionary<string, FieldInfo>();

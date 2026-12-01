@@ -33,22 +33,20 @@ public sealed class StatMultipliers {
     this.memory = memory; this.il2cpp = il2cpp; this.className = className;
   }
 
-  public int Apply(IEnumerable<long> worlds, HashSet<int> humanSlots, CheatOptions options) {
-    int written = 0;
+  public void Apply(IEnumerable<long> worlds, HashSet<int> humanSlots, CheatOptions options) {
     foreach (long world in worlds) {
       if (className(world) != "Archetypes") continue;
-      foreach (long table in il2cpp.ListItems(memory.Pointer(world + 0x20))) written += ApplyToTable(world, table, humanSlots, options);
+      foreach (long table in il2cpp.ListItems(memory.Pointer(world + 0x20))) ApplyToTable(world, table, humanSlots, options);
     }
-    return written;
   }
 
   // HypEcs Table: Count @0x20, _identities @0x30 (Identity[]), _storages @0x38 (Array[] of component arrays, one per type).
-  int ApplyToTable(long world, long table, HashSet<int> humanSlots, CheatOptions options) {
-    if (className(table) != "Table") return 0;
+  void ApplyToTable(long world, long table, HashSet<int> humanSlots, CheatOptions options) {
+    if (className(table) != "Table") return;
     int rows = memory.Int(table + 0x20);
     long storages = memory.Pointer(table + 0x38);
     long storageCount = memory.Pointer(storages + 0x18);
-    if (rows <= 0 || rows > 100000 || storageCount <= 0 || storageCount > 512) return 0;
+    if (rows <= 0 || rows > 100000 || storageCount <= 0 || storageCount > 512) return;
 
     long slotArray = 0; var targets = new List<KeyValuePair<ScaledComponent, long>>();
     var raw = memory.Read(storages + 0x20, (int)storageCount * 8);
@@ -59,7 +57,7 @@ public sealed class StatMultipliers {
       if (name == "BattleSlotComponent[]") slotArray = array;
       foreach (var component in Components) if (component.ArrayClass == name) targets.Add(new KeyValuePair<ScaledComponent, long>(component, array));
     }
-    if (slotArray == 0 || targets.Count == 0) return 0;
+    if (slotArray == 0 || targets.Count == 0) return;
 
     int slotStride = ElementSize(slotArray);
     var slots = memory.Read(slotArray + 0x20, rows * slotStride);
@@ -67,7 +65,6 @@ public sealed class StatMultipliers {
     int identityStride = ElementSize(identities);
     var ids = memory.Read(identities + 0x20, rows * identityStride);
 
-    int written = 0;
     foreach (var target in targets) {
       float factor = target.Key.Factor(options);
       int stride = ElementSize(target.Value), baseOffset = BaseOffset(target.Value);
@@ -81,11 +78,10 @@ public sealed class StatMultipliers {
         float wanted = original * factor;
         // the game changed the base itself (upgrade, veterancy): adopt it as the new original
         if (Math.Abs(current - original) > 1e-4f && Math.Abs(current - original * AppliedFactor(key)) > 1e-3f) { original = current; originals[key] = original; wanted = original * factor; }
-        if (Math.Abs(current - wanted) > 1e-4f && memory.WriteFloat(baseAddress, wanted)) written++;
+        if (Math.Abs(current - wanted) > 1e-4f) memory.WriteFloat(baseAddress, wanted);
         appliedFactors[key] = factor;
       }
     }
-    return written;
   }
 
   float AppliedFactor(string key) { float factor; return appliedFactors.TryGetValue(key, out factor) ? factor : 1f; }

@@ -1,48 +1,57 @@
-# Dawn of War IV cheats
+# DoW4 Cheats
 
-Double-click **`DoW4 Cheats.exe`** (before or during a match). A small window opens on the right edge of the screen. Tick what you want; it applies to **your army only**, four times a second, and never touches AI players.
+A single-player cheat panel for **Warhammer 40,000: Dawn of War IV**, in the ZKidz Dev Liquid Glass style. Double-click the exe, tick what you want, keep playing. It only ever touches **your** army.
 
-| Cheat                                  | Default           | How it works                                                         |
-| -------------------------------------- | ----------------- | -------------------------------------------------------------------- |
-| Infinite Requisition & Power           | on (50,000)       | Refills your wallet when either drops below half                     |
-| Instant unit training                  | on                | Completes your production queue items                                |
-| Instant building construction          | on                | Pushes your construction sites through every phase                   |
-| Instant research                       | on                | Completes your research                                              |
-| Instant upgrades / wargear             | on                | Completes your upgrades                                              |
-| No unit upkeep                         | on                | Turns off upkeep for your slot                                       |
-| No resource taxes                      | on                | Turns off taxes for your slot                                        |
-| Unlock all units, buildings & research | off, experimental | Sets the game's own "ignore requirements" switches; not verified yet |
+<img src="docs/screenshot.png" alt="DoW4 Cheats window over the game: Economy, Speed, Army and Rules cards with toggle switches and sliders" width="360">
 
-Free units: covered by infinite resources, so there's no separate "zero cost" switch.
+## Cheats
 
-The first scan takes a few seconds. The app rescans every 90 s to pick up a new match; press **Rescan now** right after a match starts to skip the wait.
-Single-player / skirmish vs AI only. Don't use it in multiplayer.
+| Cheat                                         | Default    | What it does                                                                  |
+| --------------------------------------------- | ---------- | ----------------------------------------------------------------------------- |
+| Infinite Requisition & Power                  | on, 50,000 | Refills your wallet when either drops below half the amount                   |
+| No unit upkeep · No resource taxes            | on         | Turns both off for your slot                                                  |
+| Instant unit training                         | on         | Your production queue finishes at once                                        |
+| Instant construction                          | on         | Your buildings complete as soon as they're placed                             |
+| Instant research · Instant upgrades & wargear | on         | Completes them immediately                                                    |
+| Instant ability cooldowns                     | on         | Your abilities' cooldown drops to 0                                           |
+| Raise population cap                          | on, 500    | Lifts the normal 200 unit cap (200–2,000)                                     |
+| Damage dealt                                  | off (1×)   | Multiplies your weapons' damage, up to 10×                                    |
+| Defense                                       | off (1×)   | Your units take 1/N damage, up to 10×                                         |
+| Unlock everything                             | off        | Experimental: the game's own "ignore requirements" switches; not verified yet |
+
+Closing the window puts damage, defense and cooldowns back to normal. New matches are picked up automatically; **Rescan now** forces it.
+
+**Single-player and skirmish vs AI only.** Don't use it in multiplayer.
+
+## Download
+
+Grab `DoW4-Cheats.zip` from [Releases](../../releases), unzip, run `DoW4 Cheats.exe`. Windows 10/11 with .NET Framework 4.8 (built in). The glass backdrop needs Windows 11 22H2+; otherwise the window is opaque.
+
+## Build
+
+Uses the C# compiler that ships with Windows; nothing to install:
+
+```bat
+build.cmd
+```
 
 ## How it works
 
-It reads the game's IL2CPP runtime from outside the process: it finds classes by name through the metadata file mapped in memory, reads their field tables, then locates the live `ResourceSystem`, `ProductionSystem`, `ResearchSystem`, `UpgradeSystem`, `StructureSystem` and `BattleSlot` objects.
-Your slot is the `BattleSlot` run by a human `Operator` (AI slots use `AIOperator`). Every object is re-checked by class name right before each write, so leftovers from earlier matches are skipped or harmless.
-Field names are looked up at runtime, so small game patches that move fields around shouldn't break it. A patch that renames these classes would.
+The game is Unity 6 IL2CPP with no anti-cheat. The app reads it from outside the process:
 
-Source: `src/`. Rebuild with the C# compiler that ships with Windows:
+1. **Classes by name**: the IL2CPP metadata file is mapped into memory, so a class name's address is `metadata base + file offset`; any `Il2CppClass` whose name pointer equals it is that class. Field names and offsets come from the class's own field table, so patches that move fields don't break it.
+2. **Live objects**: one parallel heap pass finds `ResourceSystem`, `ProductionSystem`, `ResearchSystem`, `UpgradeSystem`, `StructureSystem`, `BattleSlot` and the HypEcs `Archetypes` worlds.
+3. **Your army**: the `BattleSlot` run by a human `Operator` (AI slots use `AIOperator`). Every object's class is re-checked right before each write, so leftovers from earlier matches are skipped.
+4. **Combat stats** (damage, defense, cooldowns) are HypEcs components; the app scales their `BaseValue` for rows owned by your slot and the game recalculates the rest. Originals are kept per world and entity, so changing a multiplier never compounds.
 
-```powershell
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize /platform:x64 /target:winexe /out:"DoW4 Cheats.exe" src\GameMemory.cs src\CheatEngine.cs src\CheatWindow.cs
+```
+src/
+  GameMemory.cs        process memory + IL2CPP class/field/object lookup
+  CheatEngine.cs       finds your slot, applies economy/speed/population cheats
+  StatMultipliers.cs   damage, defense and cooldown scaling on ECS components
+  ui/                  WPF Liquid Glass window (loose XAML), worker thread, acrylic backdrop
 ```
 
-## What else is possible (mapped, not built yet)
+## Credits
 
-| Idea                          | What the game has                                                                      | Effort                          |
-| ----------------------------- | -------------------------------------------------------------------------------------- | ------------------------------- |
-| Population / unit cap         | per-slot resource 2 with a `Limit` field; `ScenarioModifiersConfig.PopulationCapValue` | medium, needs a test            |
-| God mode / damage taken       | unit health lives in ECS components (`HealthComponentData`), not managed objects       | high                            |
-| Ability / stratagem cooldowns | `AbilityCooldownSpeedMultiplier` buffs, `ReduceAbilityCooldown` actions                | medium                          |
-| Reveal map                    | `BattleSlot` / `ScenarioModifiersConfig.FogOfWarEnabled`, `ToggleFogOfWar` messages    | medium                          |
-| Faster capture of points      | `ConquerSpeedMultiplier` per entity                                                    | medium                          |
-| Skirmish modifiers mid-match  | `ScenarioModifiersConfig` per slot (pop cap, damage dealt/received, HP)                | likely read only at match start |
-
-## Other findings
-
-- No anti-cheat. Unity 6 (6000.3.23f1), IL2CPP, metadata v39. Cpp2IL can't load this build yet, so BepInEx/MelonLoader likely won't work.
-- `-debug -debugport <port>` starts a dev HTTP API (`POST /ExecuteDevCommand/` with `{"Command":"GetDebugCommands"}`). It has perf/test/scenario commands, none for resources, and listens on all network interfaces.
-- Developer hotkeys (F4 editor with an "Add Resource" window, F11 debug menu, F2 god mode) exist but are disabled in the retail build.
+Built by ZKidz Dev LLC. Not affiliated with Relic, King Art, SEGA or Games Workshop. MIT licensed.

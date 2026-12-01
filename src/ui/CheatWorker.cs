@@ -5,7 +5,7 @@ public enum WorkerState { Waiting, Scanning, Active, Error }
 
 // Owns the game connection on a background thread: attach, scan, then apply the cheats every 250 ms.
 public sealed class CheatWorker {
-  const int TickMilliseconds = 250, RescanSeconds = 90;
+  const int TickMilliseconds = 250, RescanSeconds = 90, MinSecondsBetweenAutoRescans = 30;
 
   public readonly CheatOptions Options = new CheatOptions();
   public event Action<WorkerState, string> StateChanged;
@@ -48,7 +48,9 @@ public sealed class CheatWorker {
     if (!attached.Initialize()) { Report(WorkerState.Error, "Couldn't read this game version. A patch may have changed it."); Thread.Sleep(10000); return; }
     engine = attached;
     while (!stopping && memory.IsAlive) {
-      if (rescanRequested || (DateTime.Now - attached.LastScan).TotalSeconds > RescanSeconds) {
+      double sinceScan = (DateTime.Now - attached.LastScan).TotalSeconds;
+      bool newMatchLikely = attached.MatchLooksEnded && sinceScan > MinSecondsBetweenAutoRescans;
+      if (rescanRequested || newMatchLikely || sinceScan > RescanSeconds) {
         rescanRequested = false;
         Report(WorkerState.Scanning, "Finding the current match...");
         attached.Rescan();

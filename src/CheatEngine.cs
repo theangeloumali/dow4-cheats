@@ -10,7 +10,7 @@ public sealed class CheatOptions {
 }
 
 public sealed class TickReport {
-  public int HumanSlot = -1, Trained, Built, Researched, Upgraded, Refilled, StatsScaled;
+  public int HumanSlot = -1, Trained, Built, Researched, Upgraded;
 }
 
 // Applies the cheats to the human player's battle slot only; AI slots are never written.
@@ -40,6 +40,12 @@ public sealed class CheatEngine {
 
   public DateTime LastScan { get; private set; }
 
+  // Wallets of a live match change constantly (income); when none have for a while, the match we know has ended.
+  const int StaleTicks = 24;
+  double lastWalletSum = double.NaN;
+  int unchangedTicks;
+  public bool MatchLooksEnded { get { return unchangedTicks >= StaleTicks; } }
+
   public CheatEngine(GameMemory memory) {
     this.memory = memory;
     il2cpp = new Il2Cpp(memory);
@@ -67,9 +73,8 @@ public sealed class CheatEngine {
     }
     roots = found;
     LastScan = DateTime.Now;
+    unchangedTicks = 0; lastWalletSum = double.NaN;
   }
-
-  public int RootCount(string name) { List<long> list; return roots.TryGetValue(name, out list) ? list.Count : 0; }
 
   bool IsValidRoot(string name, long obj) {
     var fields = FieldsOf(obj);
@@ -143,6 +148,13 @@ public sealed class CheatEngine {
     foreach (var item in il2cpp.ListItems(PointerField(pool, "_entries"))) if (Is(item, modelClass)) yield return item;
   }
 
+  // AI wallets only: the human's is rewritten by the cheat, so it can't show whether the match is alive.
+  double SlotRequisition(long battleSlotResources) {
+    foreach (var resource in IntKeyedEntries(PointerField(battleSlotResources, "_resources")))
+      if (resource.Key == RequisitionKey && Is(resource.Value, "BattleSlotResource")) return memory.Float(resource.Value + FieldsOf(resource.Value)["Balance"].Offset);
+    return 0;
+  }
+
   HashSet<int> HumanSlots(out List<long> humanBattleSlots) {
     humanBattleSlots = new List<long>();
     var ids = new HashSet<int>();
@@ -173,21 +185,26 @@ public sealed class CheatEngine {
       }
     }
 
+    double walletSum = 0;
     foreach (var system in roots["ResourceSystem"].Where(s => Is(s, "ResourceSystem")))
-      foreach (var slotEntry in IntKeyedEntries(PointerField(system, "_resources")))
-        if (human.Contains(slotEntry.Key) && Is(slotEntry.Value, "BattleSlotResources"))
+      foreach (var slotEntry in IntKeyedEntries(PointerField(system, "_resources"))) {
+        if (!Is(slotEntry.Value, "BattleSlotResources")) continue;
+        if (!human.Contains(slotEntry.Key)) { walletSum += SlotRequisition(slotEntry.Value); continue; }
           foreach (var resource in IntKeyedEntries(PointerField(slotEntry.Value, "_resources"))) {
             if (!Is(resource.Value, "BattleSlotResource")) continue;
             var f = FieldsOf(resource.Value);
             long balance = resource.Value + f["Balance"].Offset;
             if (options.InfiniteResources && (resource.Key == RequisitionKey || resource.Key == PowerKey)) {
               // refill below half so spending still feels normal and the HUD isn't rewritten every tick
-              if (memory.Float(balance) < options.ResourceAmount / 2 && memory.WriteFloat(balance, options.ResourceAmount)) report.Refilled++;
+              if (memory.Float(balance) < options.ResourceAmount / 2) memory.WriteFloat(balance, options.ResourceAmount);
             } else if (resource.Key == PopulationKey && options.RaisePopulationCap) {
               long limit = resource.Value + f["Limit"].Offset;
               if (memory.Float(limit) < options.PopulationCap) memory.WriteFloat(limit, options.PopulationCap);
             }
           }
+      }
+    unchangedTicks = walletSum == lastWalletSum ? unchangedTicks + 1 : 0;
+    lastWalletSum = walletSum;
 
     if (options.InstantTrain)
       foreach (var system in roots["ProductionSystem"].Where(s => Is(s, "ProductionSystem")))
@@ -226,7 +243,7 @@ public sealed class CheatEngine {
 
     // with everything back at 1x the pass still runs, which restores every original base value
     if (tickCount++ % StatPassEveryTicks == 0 && (StatMultipliers.AnyActive(options) || statMultipliers.HasScaledAnything))
-      report.StatsScaled = statMultipliers.Apply(roots["Archetypes"], human, options);
+      statMultipliers.Apply(roots["Archetypes"], human, options);
 
     return report;
   }

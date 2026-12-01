@@ -61,13 +61,13 @@ Parallel vs sequential: Phase 2 (population cap, engine) and Phase 3 (WPF UI) to
 
 ## Phases
 
-- [ ] Phase 1 — Repo bootstrap: `git init`, `.gitignore` (exe, obj, recordings), MIT `LICENSE`, `build.cmd`, `assets/zkidz-mark.png`, first commit; identity check (`theangeloumali`).
+- [x] Phase 1 — Repo bootstrap: `git init`, `.gitignore` (exe, obj, recordings), MIT `LICENSE`, `build.cmd`, `assets/zkidz-mark.png`, first commit; identity check (`theangeloumali`).
       Verify: `git log --format='%an <%ae>'` shows only Angelo; `build.cmd` exits 0.
-- [ ] Phase 2 — Population cap: find the per-slot population resource/limit live, add "Raise population cap" (+ amount) to `CheatEngine`, verify in a match.
+- [x] Phase 2 — Population cap: find the per-slot population resource/limit live, add "Raise population cap" (+ amount) to `CheatEngine`, verify in a match.
       Verify: HUD population cap shows the new value and a squad trains past the old cap.
-- [ ] Phase 3 — Liquid Glass WPF UI: `src/ui/GlassWindow.cs`, `Theme.cs`, `ToggleRow.cs`, `NumberStepper.cs`, `CheatWorker.cs`; acrylic + fallback; keyboard focus; ZKidz tokens; remove WinForms `CheatWindow.cs`.
+- [x] Phase 3 — Liquid Glass WPF UI: `src/ui/GlassWindow.cs`, `Theme.cs`, `ToggleRow.cs`, `NumberStepper.cs`, `CheatWorker.cs`; acrylic + fallback; keyboard focus; ZKidz tokens; remove WinForms `CheatWindow.cs`.
       Verify: `build.cmd` exits 0; window renders over the game at 100% and 150% scaling; Tab reaches every control.
-- [ ] Phase 4 — Verification: live run in a skirmish (every cheat), contrast spot-check, simplify + code review, dead-code scan, 10 s MP4 demo (local only, untracked).
+- [x] Phase 4 — Verification: live run in a skirmish (every cheat), contrast spot-check, simplify + code review, dead-code scan, 10 s MP4 demo (local only, untracked).
       Verify: each cheat observed on the HUD/queue; review findings fixed.
 - [ ] Phase 5 — Publish: README (screenshots, usage, safety note), push to public GitHub repo `dow4-cheats`, Release `v1.0.0` with the zipped exe.
       Verify: `gh repo view theangeloumali/dow4-cheats` public; release asset downloads and runs.
