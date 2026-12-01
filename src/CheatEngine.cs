@@ -3,24 +3,27 @@ using System.Collections.Generic;
 using System.Linq;
 
 public sealed class CheatOptions {
-  public bool InfiniteResources, InstantTrain, InstantBuild, InstantResearch, InstantUpgrades, NoUpkeep, NoTaxes, UnlockEverything;
+  public bool InfiniteResources, InstantTrain, InstantBuild, InstantResearch, InstantUpgrades, InstantCooldowns, NoUpkeep, NoTaxes, UnlockEverything, RaisePopulationCap;
   public float ResourceAmount = 50000;
+  public float PopulationCap = 500;
+  public float DamageMultiplier = 1, DefenseMultiplier = 1;
 }
 
 public sealed class TickReport {
-  public int HumanSlot = -1, Trained, Built, Researched, Upgraded, Refilled;
+  public int HumanSlot = -1, Trained, Built, Researched, Upgraded, Refilled, StatsScaled;
 }
 
 // Applies the cheats to the human player's battle slot only; AI slots are never written.
 public sealed class CheatEngine {
-  const int RequisitionKey = 0, PowerKey = 1;
+  // BattleSlotResources keys: 0 Requisition, 1 Power, 2 population (Balance = used, Limit = cap)
+  const int RequisitionKey = 0, PowerKey = 1, PopulationKey = 2;
   const byte I4 = 0x08, R4 = 0x0C;
 
   // root class -> field that proves we found the right class
   static readonly Dictionary<string, string> RootClasses = new Dictionary<string, string> {
     { "ResourceSystem", "_resources" }, { "ProductionSystem", "_productionProgress" }, { "ResearchSystem", "_researchProgress" },
     { "UpgradeSystem", "_upgradeProgress" }, { "StructureSystem", "_structureStates" }, { "BattleSlot", "RegisteredOperators" },
-    { "StructureSharedState", "RemainingPointsUntilNextPhase" },
+    { "StructureSharedState", "RemainingPointsUntilNextPhase" }, { "Archetypes", "Tables" },
   };
 
   readonly GameMemory memory;
@@ -30,12 +33,17 @@ public sealed class CheatEngine {
   Dictionary<string, List<long>> rootClasses;
   Dictionary<string, FieldInfo> sharedStateFields;
   Dictionary<string, List<long>> roots = new Dictionary<string, List<long>>();
+  StatMultipliers statMultipliers;
+  int tickCount;
+  // the stat pass walks every ECS table, so it runs every 8th tick (~2 s)
+  const int StatPassEveryTicks = 8;
 
   public DateTime LastScan { get; private set; }
 
   public CheatEngine(GameMemory memory) {
     this.memory = memory;
     il2cpp = new Il2Cpp(memory);
+    statMultipliers = new StatMultipliers(memory, il2cpp, ClassName);
   }
 
   public bool Initialize() {
@@ -67,6 +75,7 @@ public sealed class CheatEngine {
     var fields = FieldsOf(obj);
     FieldInfo marker;
     if (fields == null || !fields.TryGetValue(RootClasses[name], out marker)) return false;
+    if (name == "Archetypes") return ClassName(memory.Pointer(obj + marker.Offset)) == "List`1";
     if (name == "BattleSlot") {
       int id = memory.Int(obj + fields["Id"].Offset);
       return id >= 0 && id < 16 && ClassName(memory.Pointer(obj + marker.Offset)) == "List`1";
@@ -164,16 +173,21 @@ public sealed class CheatEngine {
       }
     }
 
-    if (options.InfiniteResources)
-      foreach (var system in roots["ResourceSystem"].Where(s => Is(s, "ResourceSystem")))
-        foreach (var slotEntry in IntKeyedEntries(PointerField(system, "_resources")))
-          if (human.Contains(slotEntry.Key) && Is(slotEntry.Value, "BattleSlotResources"))
-            foreach (var resource in IntKeyedEntries(PointerField(slotEntry.Value, "_resources"))) {
-              if ((resource.Key != RequisitionKey && resource.Key != PowerKey) || !Is(resource.Value, "BattleSlotResource")) continue;
-              long balance = resource.Value + FieldsOf(resource.Value)["Balance"].Offset;
+    foreach (var system in roots["ResourceSystem"].Where(s => Is(s, "ResourceSystem")))
+      foreach (var slotEntry in IntKeyedEntries(PointerField(system, "_resources")))
+        if (human.Contains(slotEntry.Key) && Is(slotEntry.Value, "BattleSlotResources"))
+          foreach (var resource in IntKeyedEntries(PointerField(slotEntry.Value, "_resources"))) {
+            if (!Is(resource.Value, "BattleSlotResource")) continue;
+            var f = FieldsOf(resource.Value);
+            long balance = resource.Value + f["Balance"].Offset;
+            if (options.InfiniteResources && (resource.Key == RequisitionKey || resource.Key == PowerKey)) {
               // refill below half so spending still feels normal and the HUD isn't rewritten every tick
               if (memory.Float(balance) < options.ResourceAmount / 2 && memory.WriteFloat(balance, options.ResourceAmount)) report.Refilled++;
+            } else if (resource.Key == PopulationKey && options.RaisePopulationCap) {
+              long limit = resource.Value + f["Limit"].Offset;
+              if (memory.Float(limit) < options.PopulationCap) memory.WriteFloat(limit, options.PopulationCap);
             }
+          }
 
     if (options.InstantTrain)
       foreach (var system in roots["ProductionSystem"].Where(s => Is(s, "ProductionSystem")))
@@ -209,6 +223,10 @@ public sealed class CheatEngine {
           double left = ReadNumber(shared + remaining.Offset, remaining);
           if (left > 0 && left < 1e7 && ReadNumber(shared + toAdd.Offset, toAdd) < left && WriteNumber(shared + toAdd.Offset, toAdd, left)) report.Built++;
         }
+
+    // with everything back at 1x the pass still runs, which restores every original base value
+    if (tickCount++ % StatPassEveryTicks == 0 && (StatMultipliers.AnyActive(options) || statMultipliers.HasScaledAnything))
+      report.StatsScaled = statMultipliers.Apply(roots["Archetypes"], human, options);
 
     return report;
   }
