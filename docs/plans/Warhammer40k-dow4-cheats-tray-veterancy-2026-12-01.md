@@ -33,13 +33,13 @@ Parallel vs sequential: Phase 2 (engine) and Phase 3 (UI) touch different files 
 
 - [x] Phase 1 — Research catalogue `docs/research/dow4-cheat-catalogue-2026-12-01.md` (+ HTML twin).
       Verify: 73 stat components inventoried from the live mission with ownership counts.
-- [ ] Phase 2 — Engine: `VeterancyBooster.cs` (instant veterancy), XP / capture / vision in `StatMultipliers`, options in `CheatEngine`.
+- [x] Phase 2 — Engine: `VeterancyBooster.cs` (instant veterancy), XP / capture / vision in `StatMultipliers`, options in `CheatEngine`.
       Verify: live read shows your units' XP fed to thresholds and levels rising; scaled BaseValues; restore on close.
-- [ ] Phase 3 — UI: minimize button + tray icon (`TrayIcon.cs`), new rows in `MainWindow.xaml`, wiring in `App.cs`.
+- [x] Phase 3 — UI: minimize button + tray icon (`TrayIcon.cs`), new rows in `MainWindow.xaml`, wiring in `App.cs`.
       Verify: `build.cmd` exits 0; – hides to tray, icon click restores, Exit restores stats.
-- [ ] Phase 4 — Verification: live run, screenshot, local MP4, dead-code check.
+- [x] Phase 4 — Verification: live run, screenshot, local MP4, dead-code check.
       Verify: each new cheat observed in live memory; window screenshot reviewed.
-- [ ] Phase 5 — Publish: commit + push to `feat/liquid-glass-ui`, update PR #1 body and README, release v1.1.0.
+- [x] Phase 5 — Publish: commit + push to `feat/liquid-glass-ui`, update PR #1 body and README, release v1.1.0.
       Verify: PR #1 shows the new commits; release asset downloads.
 
 ## Estimate

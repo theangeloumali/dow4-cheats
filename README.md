@@ -19,7 +19,7 @@ A single-player cheat panel for **Warhammer 40,000: Dawn of War IV**, in the ZKi
 | Defense                                       | off (1×)   | Your units take 1/N damage, up to 10×                                         |
 | Unlock everything                             | off        | Experimental: the game's own "ignore requirements" switches; not verified yet |
 
-Closing the window puts damage, defense and cooldowns back to normal. New matches are picked up automatically; **Rescan now** forces it.
+The **–** button hides the window to a tray icon while the cheats keep running; click the icon to bring it back. Closing the window (✕ or the tray menu's Exit) puts damage, defense, cooldowns, XP, capture and vision back to normal. New matches are picked up automatically; **Rescan now** forces it.
 
 **Single-player and skirmish vs AI only.** Don't use it in multiplayer.
 
@@ -35,6 +35,8 @@ Uses the C# compiler that ships with Windows; nothing to install:
 build.cmd
 ```
 
+Every cheat the game data supports, including ones not built yet, is listed in [docs/research/dow4-cheat-catalogue-2026-12-01.md](docs/research/dow4-cheat-catalogue-2026-12-01.md).
+
 ## How it works
 
 The game is Unity 6 IL2CPP with no anti-cheat. The app reads it from outside the process:
@@ -48,7 +50,8 @@ The game is Unity 6 IL2CPP with no anti-cheat. The app reads it from outside the
 src/
   GameMemory.cs        process memory + IL2CPP class/field/object lookup
   CheatEngine.cs       finds your slot, applies economy/speed/population cheats
-  StatMultipliers.cs   damage, defense and cooldown scaling on ECS components
+  StatMultipliers.cs   damage, defense, cooldown, XP, capture and vision scaling on ECS components
+  VeterancyBooster.cs  instant veterancy (feeds next-level XP; the game ranks units up)
   ui/                  WPF Liquid Glass window (loose XAML), worker thread, acrylic backdrop
 ```
 
