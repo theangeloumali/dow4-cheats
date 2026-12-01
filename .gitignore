@@ -1,0 +1,12 @@
+# build output (shipped as a GitHub Release asset)
+*.exe
+*.pdb
+*.zip
+obj/
+bin/
+
+# local-only artefacts
+recordings/
+*.mp4
+*.webm
+*.html
